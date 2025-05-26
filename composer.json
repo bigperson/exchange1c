@@ -1,5 +1,5 @@
 {
-  "name": "bigperson/exchange1c",
+  "name": "dendude/exchange1c",
   "type": "library",
   "description": "Catalog Loader from 1c - CommerceML protocol",
   "keywords": [
@@ -8,18 +8,18 @@
     "1c-exchange",
     "1c-php"
   ],
-  "homepage": "https://github.com/bigperson",
+  "homepage": "https://github.com/dendude",
   "license": "MIT",
   "authors": [
     {
-      "name": "Anton Kartsev",
+      "name": "Denis Kravtsov",
       "role": "Developer"
     }
   ],
   "minimum-stability": "stable",
   "autoload": {
     "psr-4": {
-      "Bigperson\\Exchange1C\\": "src/"
+      "Dendude\\Exchange1C\\": "src/"
     }
   },
   "autoload-dev": {
