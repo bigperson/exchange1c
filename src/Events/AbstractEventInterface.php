@@ -21,6 +21,6 @@ abstract class AbstractEventInterface implements \Bigperson\Exchange1C\Interface
      */
     public function getName(): string
     {
-        return self::NAME;
+        return static::NAME;
     }
 }
