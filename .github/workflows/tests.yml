@@ -1,0 +1,55 @@
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  phpunit:
+    name: PHPUnit (PHP ${{ matrix.php }}, Symfony ${{ matrix.symfony }})
+    runs-on: ubuntu-24.04
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - php: '8.1'
+            symfony: '6.4'
+          - php: '8.2'
+            symfony: '7.4'
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: dom, mbstring, simplexml, xml, xmlwriter, zip
+          tools: composer:v2
+          coverage: none
+
+      - name: Install locked dependencies
+        if: matrix.symfony == '6.4'
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Install Symfony 7.4
+        if: matrix.symfony == '7.4'
+        run: >-
+          composer update
+          'symfony/http-foundation:^7.4'
+          'symfony/event-dispatcher:^7.4'
+          illuminate/session
+          --with-all-dependencies --no-interaction --prefer-dist --no-progress
+
+      - name: Check platform requirements
+        run: composer check-platform-reqs
+
+      - name: Run tests
+        run: vendor/bin/phpunit

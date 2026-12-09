@@ -11,8 +11,8 @@ namespace Bigperson\Exchange1C\Services;
 
 use Bigperson\Exchange1C\Config;
 use Bigperson\Exchange1C\Exceptions\Exchange1CException;
-use Illuminate\Contracts\Session\Session;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\SessionInterface;
 
 /**
@@ -31,10 +31,7 @@ class AuthService
      */
     private $config;
 
-    /**
-     * @var null|SessionInterface|Session
-     */
-    private $session;
+    private SessionInterface $session;
 
     /**
      * AuthService constructor.
@@ -50,8 +47,6 @@ class AuthService
     }
 
     /**
-     * @throws Exchange1CException
-     *
      * @return string
      */
     public function checkAuth()
@@ -60,18 +55,12 @@ class AuthService
             $this->request->server->get('PHP_AUTH_USER') === $this->config->getLogin() &&
             $this->request->server->get('PHP_AUTH_PW') === $this->config->getPassword()
         ) {
+            $this->session->set(self::SESSION_KEY.'_auth', $this->config->getLogin());
             $this->session->save();
             $response = "success\n";
             $response .= "laravel_session\n";
             $response .= $this->session->getId()."\n";
             $response .= 'timestamp='.time();
-            if ($this->session instanceof SessionInterface) {
-                $this->session->set(self::SESSION_KEY.'_auth', $this->config->getLogin());
-            } elseif ($this->session instanceof Session) {
-                $this->session->put(self::SESSION_KEY.'_auth', $this->config->getLogin());
-            } else {
-                throw new Exchange1CException(sprintf('Session is not insatiable interface %s or %s', SessionInterface::class, Session::class));
-            }
         } else {
             $response = "failure\n";
         }
@@ -87,7 +76,7 @@ class AuthService
         // пользовательская настройка авторизации
         $configAuth = $this->config->getAuth();
 
-        if ($configAuth['custom']) {
+        if ($configAuth['custom'] ?? false) {
             $method = $configAuth['callback'];
             if (!$method($this->config->getLogin(), $this->config->getPassword())) {
                 throw new Exchange1CException('auth error');
@@ -104,8 +93,8 @@ class AuthService
 
     private function setSession(): void
     {
-        if (!$this->request->getSession()) {
-            $session = new \Symfony\Component\HttpFoundation\Session\Session();
+        if (!$this->request->hasSession()) {
+            $session = new Session();
             $session->start();
             $this->request->setSession($session);
         }

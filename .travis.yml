@@ -1,12 +1,11 @@
 language: php
 php:
-  - 7.1
-  - 7.2
+  - "8.1"
 before_install:
   - sudo pip install codecov
 before_script:
   - composer install --dev
 script:
-  - phpunit --coverage-clover=coverage.xml
+  - vendor/bin/phpunit --coverage-clover=coverage.xml
 after_success:
   - codecov

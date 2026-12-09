@@ -50,7 +50,14 @@ class FileLoaderServiceTest extends TestCase
             $this->recurseRmdir($config->getImportDir());
         }
 
+        mkdir($config->getImportDir(), 0755, true);
+        $zip = new \ZipArchive();
+        $this->assertTrue($zip->open($config->getFullPath('test.zip'), \ZipArchive::CREATE));
+        $zip->addFromString('test.xml', '<test/>');
+        $zip->close();
+
         $fileLoader->load();
+        $this->assertFileExists($config->getFullPath('test.xml'));
         $this->assertFalse(file_exists($config->getFullPath('test.zip')));
         $this->recurseRmdir($config->getImportDir());
     }
