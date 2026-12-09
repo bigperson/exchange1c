@@ -1,4 +1,5 @@
 <?php
+
 /**
  * This file is part of bigperson/exchange1c package.
  *
@@ -51,7 +52,7 @@ class CatalogService extends AbstractService
     {
         $this->authService->auth();
         $this->loaderService->clearImportDirectory();
-        $zipEnable = function_exists('zip_open') && $this->config->isUseZip();
+        $zipEnable = class_exists(\ZipArchive::class) && $this->config->isUseZip();
         $response = 'zip='.($zipEnable ? 'yes' : 'no')."\n";
         $response .= 'file_limit='.$this->config->getFilePart();
 
@@ -91,15 +92,14 @@ class CatalogService extends AbstractService
         $filename = $this->request->get('filename');
         switch ($filename) {
             case 'import.xml':
-                {
-                    $this->categoryService->import();
-                    break;
-                }
+
+                $this->categoryService->import();
+                break;
+
             case 'offers.xml':
-                {
-                    $this->offerService->import();
-                    break;
-                }
+
+                $this->offerService->import();
+                break;
         }
 
         $response = "success\n";

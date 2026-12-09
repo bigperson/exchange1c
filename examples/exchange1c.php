@@ -1,4 +1,5 @@
 <?php
+
 /**
  * This file is part of bigperson/exchange1c package.
  *
@@ -7,7 +8,7 @@
  */
 declare(strict_types=1);
 
-require_once './../vendor/autoload.php';
+require_once __DIR__.'/../vendor/autoload.php';
 
 $configValues = [
     'import_dir'    => '1c_exchange',
@@ -24,7 +25,7 @@ $configValues = [
 $config = new \Bigperson\Exchange1C\Config($configValues);
 $request = \Symfony\Component\HttpFoundation\Request::createFromGlobals();
 $symfonyDispatcher = new \Symfony\Component\EventDispatcher\EventDispatcher();
-$dispatcher = new \Bigperson\Exchange1C\SymfonyEventDispatcher($symfonyDispatcher);
+$dispatcher = new \Bigperson\Exchange1CSymfonyBridge\SymfonyEventDispatcher($symfonyDispatcher);
 $modelBuilder = new \Bigperson\Exchange1C\ModelBuilder();
 $loaderService = new \Bigperson\Exchange1C\Services\FileLoaderService($request, $config);
 $authService = new \Bigperson\Exchange1C\Services\AuthService($request, $config);

@@ -1,4 +1,5 @@
 <?php
+
 /**
  * This file is part of bigperson/exchange1c package.
  *
@@ -82,8 +83,7 @@ class CatalogServiceTest extends TestCase
         $auth = $this->createMock(AuthService::class);
         $auth->method('auth');
         $category = $this->createMock(CategoryService::class);
-        $category->method('import')
-            ->willReturn('success');
+        $category->expects($this->once())->method('import');
         $offer = $this->createMock(OfferService::class);
         $service = new CatalogService($request, $config, $auth, $loader, $category, $offer);
 

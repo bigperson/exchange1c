@@ -1,0 +1,19 @@
+build:
+  environment:
+    php:
+      version: '8.1'
+
+  nodes:
+    tests:
+      tests:
+        override:
+          - vendor/bin/phpunit
+    analysis:
+      project_setup:
+        override:
+          - 'true'
+      tests:
+        override:
+          - php-scrutinizer-run
+          - command: phpcs-run
+            use_website_config: true

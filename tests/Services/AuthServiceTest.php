@@ -1,4 +1,5 @@
 <?php
+
 /**
  * This file is part of bigperson/exchange1c package.
  *
@@ -13,8 +14,8 @@ use Bigperson\Exchange1C\Config;
 use Bigperson\Exchange1C\Exceptions\Exchange1CException;
 use Bigperson\Exchange1C\Services\AuthService;
 use Illuminate\Contracts\Session\Session;
+use Illuminate\Session\SymfonySessionDecorator;
 use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\HttpFoundation\ServerBag;
 use Symfony\Component\HttpFoundation\Session\SessionInterface;
 use Tests\TestCase;
 
@@ -27,16 +28,12 @@ class AuthServiceTest extends TestCase
             'password'   => 'passwordtest',
         ];
         $config = new Config($values);
-        $request = $this->createMock(Request::class);
-        $request->server = $this->createMock(ServerBag::class);
-        $request->server
-            ->expects($this->exactly(2))
-            ->method('get')
-            ->withConsecutive(['PHP_AUTH_USER'], ['PHP_AUTH_PW'])
-            ->willReturnOnConsecutiveCalls('logintest', 'passwordtest');
+        $request = new Request(server: [
+            'PHP_AUTH_USER' => 'logintest',
+            'PHP_AUTH_PW'   => 'passwordtest',
+        ]);
         $session = $this->createMock(SessionInterface::class);
-        $request->method('getSession')
-            ->willReturn($session);
+        $request->setSession($session);
 
         $authService = new AuthService($request, $config);
         $response = $authService->checkAuth();
@@ -50,16 +47,14 @@ class AuthServiceTest extends TestCase
             'password'   => 'passwordtest',
         ];
         $config = new Config($values);
-        $request = $this->createMock(Request::class);
-        $request->server = $this->createMock(ServerBag::class);
-        $request->server
-            ->expects($this->exactly(2))
-            ->method('get')
-            ->withConsecutive(['PHP_AUTH_USER'], ['PHP_AUTH_PW'])
-            ->willReturnOnConsecutiveCalls('logintest', 'passwordtest');
+        $request = new Request(server: [
+            'PHP_AUTH_USER' => 'logintest',
+            'PHP_AUTH_PW'   => 'passwordtest',
+        ]);
         $session = $this->createMock(Session::class);
-        $request->method('getSession')
-            ->willReturn($session);
+        $session->method('getId')->willReturn('session-id');
+        $session->expects($this->once())->method('put')->with(AuthService::SESSION_KEY.'_auth', 'logintest');
+        $request->setSession(new SymfonySessionDecorator($session));
 
         $authService = new AuthService($request, $config);
         $response = $authService->checkAuth();
@@ -73,16 +68,12 @@ class AuthServiceTest extends TestCase
             'password'   => 'passwordtest',
         ];
         $config = new Config($values);
-        $request = $this->createMock(Request::class);
-        $request->server = $this->createMock(ServerBag::class);
-        $request->server
-            ->expects($this->exactly(2))
-            ->method('get')
-            ->withConsecutive(['PHP_AUTH_USER'], ['PHP_AUTH_PW'])
-            ->willReturnOnConsecutiveCalls('logintest', 'falledpassword');
+        $request = new Request(server: [
+            'PHP_AUTH_USER' => 'logintest',
+            'PHP_AUTH_PW'   => 'falledpassword',
+        ]);
         $session = $this->createMock(SessionInterface::class);
-        $request->method('getSession')
-            ->willReturn($session);
+        $request->setSession($session);
 
         $authService = new AuthService($request, $config);
         $response = $authService->checkAuth();
@@ -96,15 +87,15 @@ class AuthServiceTest extends TestCase
             'password'   => 'passwordtest',
         ];
         $config = new Config($values);
-        $request = $this->createMock(Request::class);
+        $request = new Request();
         $session = $this->createMock(SessionInterface::class);
         $session->method('get')
             ->willReturn('logintest');
-        $request->method('getSession')
-            ->willReturn($session);
+        $request->setSession($session);
 
         $authService = new AuthService($request, $config);
-        $this->assertNull($authService->auth());
+        $authService->auth();
+        $this->assertTrue($request->hasSession());
     }
 
     public function testAuthException(): void
@@ -115,12 +106,11 @@ class AuthServiceTest extends TestCase
             'password'   => 'passwordtest',
         ];
         $config = new Config($values);
-        $request = $this->createMock(Request::class);
+        $request = new Request();
         $session = $this->createMock(SessionInterface::class);
         $session->method('get')
             ->willReturn(null);
-        $request->method('getSession')
-            ->willReturn($session);
+        $request->setSession($session);
 
         $authService = new AuthService($request, $config);
         $authService->auth();

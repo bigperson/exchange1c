@@ -18,16 +18,19 @@
 Данная библиотека была написана на основе модуля https://github.com/carono/yii2-1c-exchange - все основные интерфейсы взяты именно из этого модуля.
 
 # Зависимости
-* php ^7.1
+* PHP >= 8.1
 * carono/commerceml
-* symfony/http-foundation ^4.1
+* `symfony/http-foundation` — `^6.4 || ^7.4`
+* `symfony/event-dispatcher` — `^6.4 || ^7.4`
+
+Symfony 7.4 требует PHP 8.2 или новее.
 
 # Установка
 `composer require bigperson/exchange1c`
 
 # Использование
 Для использования библиотеки вам неободимо определить массив конфигов и реализовать интерфейсы в ваших моделях.
-В примере используется адаптер для symfony/event-dispatcher - https://github.com/bigperson/exchange1c-symfony-bridge
+Для запуска примера установите адаптер событий командой `composer require bigperson/exchange1c-symfony-bridge:^1.0.1`.
 Также вы можете использовать пакет-адаптер для интеграции с Laravel https://github.com/bigperson/laravel-exchange1c
 
 ```php
@@ -49,7 +52,7 @@ $configValues = [
 $config = new \Bigperson\Exchange1C\Config($configValues);
 $request = \Symfony\Component\HttpFoundation\Request::createFromGlobals();
 $symfonyDispatcher = new \Symfony\Component\EventDispatcher\EventDispatcher();
-$dispatcher = new \Bigperson\Exchange1C\SymfonyEventDispatcher($symfonyDispatcher);
+$dispatcher = new \Bigperson\Exchange1CSymfonyBridge\SymfonyEventDispatcher($symfonyDispatcher);
 $modelBuilder = new \Bigperson\Exchange1C\ModelBuilder();
 // Создаем необходимые сервисы
 $loaderService = new \Bigperson\Exchange1C\Services\FileLoaderService($request, $config);
