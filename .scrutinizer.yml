@@ -1,0 +1,10 @@
+build:
+  environment:
+    php:
+      version: '8.1'
+
+  nodes:
+    tests:
+      tests:
+        override:
+          - vendor/bin/phpunit

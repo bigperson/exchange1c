@@ -1,4 +1,5 @@
 <?php
+
 /**
  * This file is part of bigperson/exchange1c package.
  *
@@ -29,7 +30,7 @@ class AuthServiceTest extends TestCase
         $config = new Config($values);
         $request = new Request(server: [
             'PHP_AUTH_USER' => 'logintest',
-            'PHP_AUTH_PW' => 'passwordtest',
+            'PHP_AUTH_PW'   => 'passwordtest',
         ]);
         $session = $this->createMock(SessionInterface::class);
         $request->setSession($session);
@@ -48,7 +49,7 @@ class AuthServiceTest extends TestCase
         $config = new Config($values);
         $request = new Request(server: [
             'PHP_AUTH_USER' => 'logintest',
-            'PHP_AUTH_PW' => 'passwordtest',
+            'PHP_AUTH_PW'   => 'passwordtest',
         ]);
         $session = $this->createMock(Session::class);
         $session->method('getId')->willReturn('session-id');
@@ -69,7 +70,7 @@ class AuthServiceTest extends TestCase
         $config = new Config($values);
         $request = new Request(server: [
             'PHP_AUTH_USER' => 'logintest',
-            'PHP_AUTH_PW' => 'falledpassword',
+            'PHP_AUTH_PW'   => 'falledpassword',
         ]);
         $session = $this->createMock(SessionInterface::class);
         $request->setSession($session);

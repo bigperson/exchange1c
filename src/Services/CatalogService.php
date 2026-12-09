@@ -1,4 +1,5 @@
 <?php
+
 /**
  * This file is part of bigperson/exchange1c package.
  *
@@ -91,15 +92,14 @@ class CatalogService extends AbstractService
         $filename = $this->request->get('filename');
         switch ($filename) {
             case 'import.xml':
-                {
-                    $this->categoryService->import();
-                    break;
-                }
+
+                $this->categoryService->import();
+                break;
+
             case 'offers.xml':
-                {
-                    $this->offerService->import();
-                    break;
-                }
+
+                $this->offerService->import();
+                break;
         }
 
         $response = "success\n";
